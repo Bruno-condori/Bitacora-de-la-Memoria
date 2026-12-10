@@ -7,12 +7,7 @@ import cl.duoc.bitacora.model.PersistenciaException;
 import cl.duoc.bitacora.model.Periodico;
 import cl.duoc.bitacora.model.Producto;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
-import java.sql.Types;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,6 +24,14 @@ public class ProductoMySqlDAO implements ProductoDAO {
                     + "autor, serie, numero_edicion, nombre_diario, edicion_rescatada) "
                     + "VALUES ((SELECT id_tipo FROM tipo_producto WHERE descripcion = ?), "
                     + "?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+    private static final String SQL_UPDATE =
+            "UPDATE producto SET id_tipo = (SELECT id_tipo FROM tipo_producto WHERE descripcion = ?), "
+                    + "titulo = ?, anio = ?, precio_base = ?, stock = ?, "
+                    + "autor = ?, serie = ?, numero_edicion = ?, nombre_diario = ?, edicion_rescatada = ? "
+                    + "WHERE id = ?";
+
+    private static final String SQL_DELETE = "DELETE FROM producto WHERE id = ?";
 
     @Override
     public List<Producto> obtenerTodos() throws PersistenciaException {
@@ -67,6 +70,45 @@ public class ProductoMySqlDAO implements ProductoDAO {
             }
         } catch (SQLException e) {
             throw new PersistenciaException("No se pudo guardar el producto.", e);
+        }
+    }
+
+    @Override
+    public void actualizar(Producto producto) throws PersistenciaException {
+        try (Connection con = ConexionBD.getConnection();
+             PreparedStatement ps = con.prepareStatement(SQL_UPDATE)) {
+            ps.setString(1, producto.getTipo());
+            ps.setString(2, producto.getTitulo());
+            ps.setInt(3, producto.getAnio());
+            ps.setDouble(4, producto.getPrecioBase());
+            ps.setInt(5, producto.getStock());
+            asignarCamposEspecificos(ps, producto);
+            ps.setInt(11, producto.getId());
+
+            int filas = ps.executeUpdate();
+            if (filas != 1) {
+                throw new PersistenciaException("No se encontró el producto a actualizar.");
+            }
+        } catch (SQLException e) {
+            throw new PersistenciaException("No se pudo actualizar el producto.", e);
+        }
+    }
+
+    @Override
+    public void eliminar(int id) throws PersistenciaException {
+        try (Connection con = ConexionBD.getConnection();
+             PreparedStatement ps = con.prepareStatement(SQL_DELETE)) {
+            ps.setInt(1, id);
+
+            int filas = ps.executeUpdate();
+            if (filas != 1) {
+                throw new PersistenciaException("No se encontró el producto a eliminar.");
+            }
+        } catch (SQLIntegrityConstraintViolationException e) {
+            throw new PersistenciaException(
+                    "No se puede eliminar: el producto tiene ventas registradas.", e);
+        } catch (SQLException e) {
+            throw new PersistenciaException("No se pudo eliminar el producto.", e);
         }
     }
 
