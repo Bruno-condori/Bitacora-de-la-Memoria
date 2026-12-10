@@ -67,6 +67,15 @@ public abstract class Producto {
         this.stock = stock;
     }
 
+    public void descontarStock(int cantidad) throws StockInsuficienteException {
+        if (cantidad > stock) {
+            throw new StockInsuficienteException(
+                    "Stock insuficiente de \"" + titulo + "\": disponible " + stock
+                            + ", solicitado " + cantidad + ".");
+        }
+        stock -= cantidad;
+    }
+
     public abstract String getTipo();
 
     public abstract double calcularPrecioFinal();
