@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            prefWidth="1100.0"
+            prefHeight="750.0"
+            style="-fx-background-color: #f1f3f6;">
+
+   <!-- ENCABEZADO -->
+   <top>
+      <VBox spacing="5"
+            style="-fx-background-color: #24344d;"
+            padding="20">
+         <Label text="BITÁCORA DE LA MEMORIA"
+                style="-fx-text-fill: white; -fx-font-size: 25px; -fx-font-weight: bold;"/>
+         <Label text="Gestión de material histórico y de colección"
+                style="-fx-text-fill: #d5dfed; -fx-font-size: 13px;"/>
+      </VBox>
+   </top>
+
+   <!-- MENU LATERAL -->
+   <left>
+      <VBox spacing="15"
+            prefWidth="170"
+            padding="15"
+            style="-fx-background-color: #344760;">
+
+         <Button fx:id="btnProductos"
+                 text="Productos"
+                 maxWidth="Infinity"/>
+
+         <Button fx:id="btnClientes"
+                 text="Clientes"
+                 maxWidth="Infinity"/>
+
+         <Button fx:id="btnVentas"
+                 text="Ventas"
+                 maxWidth="Infinity"/>
+
+      </VBox>
+   </left>
+
+   <!-- CONTENIDO PRINCIPAL -->
+   <center>
+      <VBox spacing="15" padding="20">
+
+         <Label text="REGISTRO DE PRODUCTOS"
+                style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+
+         <!-- FORMULARIO -->
+         <GridPane hgap="12" vgap="12">
+
+            <Label text="Tipo de producto:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="cmbTipoProducto"
+                      promptText="Seleccionar tipo"
+                      prefWidth="190"
+                      GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+            <Label text="ID:" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+            <TextField fx:id="txtId"
+                       promptText="ID automático"
+                       editable="false"
+                       GridPane.rowIndex="0" GridPane.columnIndex="3"/>
+
+            <Label text="Título:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtTitulo"
+                       promptText="Título del producto"
+                       GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+            <Label text="Año publicación:" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+            <TextField fx:id="txtAnio"
+                       promptText="Año"
+                       GridPane.rowIndex="1" GridPane.columnIndex="3"/>
+
+            <Label text="Precio base:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtPrecioBase"
+                       promptText="Precio"
+                       GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+            <Label text="Stock:" GridPane.rowIndex="2" GridPane.columnIndex="2"/>
+            <TextField fx:id="txtStock"
+                       promptText="Cantidad"
+                       GridPane.rowIndex="2" GridPane.columnIndex="3"/>
+
+            <Label text="Autor:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtAutor"
+                       promptText="Autor del libro"
+                       GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+            <Label text="Serie:" GridPane.rowIndex="3" GridPane.columnIndex="2"/>
+            <TextField fx:id="txtSerie"
+                       promptText="Serie del cómic"
+                       GridPane.rowIndex="3" GridPane.columnIndex="3"/>
+
+            <Label text="Número edición:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtNumeroEdicion"
+                       promptText="Número de edición"
+                       GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+            <Label text="Nombre del diario:" GridPane.rowIndex="4" GridPane.columnIndex="2"/>
+            <TextField fx:id="txtNombreDiario"
+                       promptText="Nombre del periódico"
+                       GridPane.rowIndex="4" GridPane.columnIndex="3"/>
+
+            <Label text="Edición rescatada:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+            <CheckBox fx:id="chkEdicionRescatada"
+                      text="Sí"
+                      GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+         </GridPane>
+
+         <!-- BOTONES -->
+         <HBox spacing="10">
+            <Button fx:id="btnGuardar"
+                    text="Guardar"
+                    style="-fx-background-color: #16834a; -fx-text-fill: white;"/>
+
+            <Button fx:id="btnModificar"
+                    text="Modificar"
+                    style="-fx-background-color: #2563eb; -fx-text-fill: white;"/>
+
+            <Button fx:id="btnEliminar"
+                    text="Eliminar"
+                    style="-fx-background-color: #b93a3a; -fx-text-fill: white;"/>
+
+            <Button fx:id="btnLimpiar"
+                    text="Limpiar"/>
+         </HBox>
+
+         <Separator/>
+
+         <!-- BUSCADOR -->
+         <Label text="CATÁLOGO DE PRODUCTOS"
+                style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+         <TextField fx:id="txtBuscar"
+                    promptText="Buscar productos por título..."/>
+
+         <!-- TABLA -->
+         <TableView fx:id="tablaProductos"
+                    VBox.vgrow="ALWAYS"
+                    prefHeight="300">
+
+            <columns>
+               <TableColumn fx:id="colId" text="ID" prefWidth="45"/>
+               <TableColumn fx:id="colTitulo" text="Título" prefWidth="150"/>
+               <TableColumn fx:id="colTipo" text="Tipo" prefWidth="90"/>
+               <TableColumn fx:id="colAnio" text="Año" prefWidth="65"/>
+               <TableColumn fx:id="colPrecioBase" text="Precio base" prefWidth="100"/>
+               <TableColumn fx:id="colPrecioFinal" text="Precio final" prefWidth="105"/>
+               <TableColumn fx:id="colStock" text="Stock" prefWidth="65"/>
+            </columns>
+
+         </TableView>
+
+      </VBox>
+   </center>
+
+   <!-- PIE -->
+   <bottom>
+      <Label text="Bitácora de la Memoria | Sistema de gestión"
+             padding="10"
+             style="-fx-background-color: #24344d; -fx-text-fill: white;"/>
+   </bottom>
+
+</BorderPane>
