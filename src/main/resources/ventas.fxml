@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true" vbarPolicy="ALWAYS" prefHeight="750" prefWidth="900"
+            style="-fx-background-color: white;"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="cl.duoc.bitacora.controller.RegistroVentaController">
+
+    <VBox spacing="20" style="-fx-background-color: white; -fx-padding: 30;">
+
+        <Label style="-fx-font-size: 26px; -fx-font-weight: bold;" text="Registro de Ventas" textFill="#fa1b1b" />
+
+        <Separator />
+
+        <Label style="-fx-font-size: 18px; -fx-font-weight: bold;" text="Datos de la venta" textFill="#e78989" />
+
+        <Label text="Cliente" />
+        <ComboBox fx:id="cmbCliente" maxWidth="Infinity" promptText="Seleccione un cliente" />
+
+        <Label text="Producto" />
+        <ComboBox fx:id="cmbProducto" maxWidth="Infinity" promptText="Seleccione un producto"
+                  onAction="#onProductoSeleccionado" />
+
+        <Label text="Stock disponible" />
+        <TextField fx:id="txtStock" editable="false" promptText="Stock disponible" />
+
+        <Label text="Precio unitario" />
+        <TextField fx:id="txtPrecio" editable="false" promptText="Precio unitario" />
+
+        <Label text="Cantidad" />
+        <TextField fx:id="txtCantidad" promptText="Ingrese la cantidad" />
+
+        <Label style="-fx-font-size: 18px; -fx-font-weight: bold;" text="Total" />
+        <TextField fx:id="txtTotal" editable="false" promptText="Total" />
+
+        <Separator />
+
+        <Label style="-fx-font-size: 18px; -fx-font-weight: bold;" text="Datos del cliente" />
+
+        <CheckBox fx:id="chkClienteNuevo" text="Cliente nuevo" onAction="#onClienteNuevo" />
+
+        <Label text="Nombre" />
+        <TextField fx:id="txtNombre" promptText="Ingrese el nombre" />
+
+        <Label text="Correo" />
+        <TextField fx:id="txtCorreo" promptText="Ingrese el correo" />
+
+        <Separator />
+
+        <Button fx:id="btnRegistrarVenta" prefHeight="40" prefWidth="180"
+                text="Registrar Venta" onAction="#onRegistrarVenta" />
+
+    </VBox>
+</ScrollPane>
