@@ -5,6 +5,7 @@ import cl.duoc.bitacora.model.Libro;
 import cl.duoc.bitacora.model.PersistenciaException;
 import cl.duoc.bitacora.model.Periodico;
 import cl.duoc.bitacora.model.Producto;
+import cl.duoc.bitacora.model.Venta;
 import cl.duoc.bitacora.repository.BitacoraRepository;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -12,14 +13,21 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import java.io.IOException;
 
 public class RegistroController {
 
@@ -40,14 +48,7 @@ public class RegistroController {
     @FXML private TextField txtNombreDiario;
     @FXML private CheckBox chkEdicionRescatada;
 
-    @FXML private Button btnRegistrar;
-    @FXML private Button btnConsultar;
-    @FXML private Button btnEditar;
-    @FXML private Button btnEliminar;
-    @FXML private Button btnLimpiar;
-
     @FXML private TextField txtBuscar;
-    @FXML private Button btnBuscar;
     @FXML private TableView<Producto> tablaProductos;
     @FXML private TableColumn<Producto, Integer> colId;
     @FXML private TableColumn<Producto, String> colTipo;
@@ -76,6 +77,8 @@ public class RegistroController {
         colPrecioBase.setCellValueFactory(d -> new SimpleObjectProperty<>(d.getValue().getPrecioBase()));
         colStock.setCellValueFactory(d -> new SimpleObjectProperty<>(d.getValue().getStock()));
         colPrecioFinal.setCellValueFactory(d -> new SimpleObjectProperty<>(d.getValue().calcularPrecioFinal()));
+        formatearPrecio(colPrecioBase);
+        formatearPrecio(colPrecioFinal);
         tablaProductos.setItems(datosTabla);
 
         tablaProductos.getSelectionModel().selectedItemProperty()
@@ -84,6 +87,9 @@ public class RegistroController {
                         cargarSeleccionEnFormulario(seleccionado);
                     }
                 });
+
+        // Filtro en vivo: se aplica cada vez que cambia el texto, sin botón
+        txtBuscar.textProperty().addListener((obs, anterior, nuevo) -> aplicarFiltro());
 
         cargarProductos();
     }
@@ -95,6 +101,11 @@ public class RegistroController {
 
     @FXML
     private void onRegistrar(ActionEvent event) {
+        if (tablaProductos.getSelectionModel().getSelectedItem() != null) {
+            mostrarError("Hay un producto seleccionado. Use Editar para modificarlo "
+                    + "o Limpiar para registrar uno nuevo.");
+            return;
+        }
         if (!validarFormulario()) return;
 
         try {
@@ -127,22 +138,12 @@ public class RegistroController {
         if (!validarFormulario()) return;
 
         try {
-            seleccionado.setTitulo(txtTitulo.getText().trim());
-            seleccionado.setAnio(Integer.parseInt(txtAnio.getText().trim()));
-            seleccionado.setPrecioBase(leerPrecio());
-            seleccionado.setStock(Integer.parseInt(txtStock.getText().trim()));
+            // Se construye un producto nuevo con los datos del formulario: si algún valor
+            // no es válido, falla aquí y el producto de la tabla queda intacto.
+            Producto actualizado = crearProducto();
+            actualizado.setId(seleccionado.getId());
 
-            if (seleccionado instanceof Libro libro) {
-                libro.setAutor(txtAutor.getText());
-            } else if (seleccionado instanceof Comic comic) {
-                comic.setSerie(txtSerie.getText());
-                comic.setNumeroEdicion(Integer.parseInt(txtNumeroEdicion.getText().trim()));
-            } else if (seleccionado instanceof Periodico periodico) {
-                periodico.setNombreDiario(txtNombreDiario.getText());
-                periodico.setEdicionRescatada(chkEdicionRescatada.isSelected());
-            }
-
-            repository.actualizarProducto(seleccionado);
+            repository.actualizarProducto(actualizado);
             cargarProductos();
             limpiarFormulario();
             mostrarInfo("Producto actualizado.");
@@ -163,12 +164,20 @@ public class RegistroController {
             return;
         }
 
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION,
+                "¿Eliminar el producto \"" + seleccionado.getTitulo() + "\"?",
+                ButtonType.YES, ButtonType.NO);
+        confirmacion.setHeaderText(null);
+        if (confirmacion.showAndWait().orElse(ButtonType.NO) != ButtonType.YES) {
+            return;
+        }
+
         try {
             repository.eliminarProducto(seleccionado.getId());
             cargarProductos();
             limpiarFormulario();
         } catch (PersistenciaException ex) {
-            mostrarError("Error al eliminar: " + ex.getMessage());
+            mostrarError(ex.getMessage());
         }
     }
 
@@ -178,8 +187,34 @@ public class RegistroController {
     }
 
     @FXML
-    private void onBuscar(ActionEvent event) {
-        aplicarFiltro();
+    private void onRegistrarVenta(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/ventas.fxml"));
+            Parent raiz = loader.load();
+
+            // Datos que la ventana principal le pasa a la de venta
+            RegistroVentaController controlador = loader.getController();
+            controlador.iniciar(repository, tablaProductos.getSelectionModel().getSelectedItem());
+
+            Stage ventana = new Stage();
+            ventana.setTitle("Registrar venta");
+            ventana.initModality(Modality.APPLICATION_MODAL);
+            ventana.initOwner(tablaProductos.getScene().getWindow());
+            ventana.setScene(new Scene(raiz));
+            ventana.showAndWait();
+
+            // Datos que la ventana de venta le devuelve a la principal
+            Venta venta = controlador.getVentaRegistrada();
+            cargarProductos();
+            if (venta != null) {
+                mostrarInfo("Venta registrada: " + venta.getCantidad() + " x \""
+                        + venta.getProducto().getTitulo() + "\" para "
+                        + venta.getCliente().getNombre() + ".\nTotal: "
+                        + formatoPesos(venta.calcularTotal()));
+            }
+        } catch (IOException ex) {
+            mostrarError("No se pudo abrir la ventana de venta.");
+        }
     }
 
     private void cargarProductos() {
@@ -298,6 +333,20 @@ public class RegistroController {
         cmbTipo.getSelectionModel().selectFirst();
         mostrarCamposTipo();
         tablaProductos.getSelectionModel().clearSelection();
+    }
+
+    private void formatearPrecio(TableColumn<Producto, Double> columna) {
+        columna.setCellFactory(c -> new TableCell<>() {
+            @Override
+            protected void updateItem(Double valor, boolean vacio) {
+                super.updateItem(valor, vacio);
+                setText(vacio || valor == null ? null : formatoPesos(valor));
+            }
+        });
+    }
+
+    private String formatoPesos(double valor) {
+        return String.format("$%,.0f", valor);
     }
 
     private void mostrarError(String mensaje) {
