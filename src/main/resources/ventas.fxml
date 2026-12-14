@@ -50,8 +50,12 @@
 
         <Separator />
 
-        <Button fx:id="btnRegistrarVenta" prefHeight="40" prefWidth="180"
-                text="Registrar Venta" onAction="#onRegistrarVenta" />
+        <HBox spacing="12">
+            <Button fx:id="btnRegistrarVenta" prefHeight="40" prefWidth="180"
+                    text="Registrar Venta" onAction="#onRegistrarVenta" />
+            <Button fx:id="btnCancelar" prefHeight="40" prefWidth="140"
+                    text="Cancelar" onAction="#onCancelar" />
+        </HBox>
 
     </VBox>
 </ScrollPane>
