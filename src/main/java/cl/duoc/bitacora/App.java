@@ -1,17 +1,19 @@
 package cl.duoc.bitacora;
 
 import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+
+import java.io.IOException;
 
 public class App extends Application {
 
     @Override
-    public void start(Stage stage) {
+    public void start(Stage stage) throws IOException {
+        FXMLLoader loader = new FXMLLoader(App.class.getResource("/registro.fxml"));
         stage.setTitle("Bitácora de la Memoria");
-        stage.setScene(new Scene(new StackPane(new Label("Bitácora de la Memoria")), 640, 400));
+        stage.setScene(new Scene(loader.load()));
         stage.show();
     }
 
