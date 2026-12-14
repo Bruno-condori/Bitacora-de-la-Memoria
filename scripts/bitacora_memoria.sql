@@ -1,5 +1,6 @@
 DROP DATABASE IF EXISTS bitacora_memoria;
 CREATE DATABASE bitacora_memoria CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci;
+SET NAMES utf8mb4;
 USE bitacora_memoria;
 
 CREATE TABLE tipo_producto (
@@ -53,3 +54,19 @@ CREATE TABLE venta (
                        CONSTRAINT ck_venta_cantidad CHECK (cantidad > 0),
                        CONSTRAINT ck_venta_precio_unitario CHECK (precio_unitario > 0)
 );
+
+-- Datos de ejemplo
+
+INSERT INTO producto (id_tipo, titulo, anio, precio_base, stock, autor) VALUES
+    (1, 'Cien años de soledad', 1967, 15000, 5, 'Gabriel García Márquez'),
+    (1, 'Veinte poemas de amor y una canción desesperada', 1924, 12000, 3, 'Pablo Neruda');
+
+INSERT INTO producto (id_tipo, titulo, anio, precio_base, stock, serie, numero_edicion) VALUES
+    (2, 'Condorito N° 1', 1955, 5000, 4, 'Condorito', 1);
+
+INSERT INTO producto (id_tipo, titulo, anio, precio_base, stock, nombre_diario, edicion_rescatada) VALUES
+    (3, 'Edición especial 11 de septiembre', 1973, 20000, 2, 'El Mercurio', TRUE);
+
+INSERT INTO cliente (nombre, correo) VALUES
+    ('Ana Pérez', 'ana.perez@correo.cl'),
+    ('Carlos Soto', 'carlos.soto@correo.cl');
